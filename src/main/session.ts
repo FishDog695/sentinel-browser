@@ -72,7 +72,7 @@ export function setupSessionHooks(win: BrowserWindow, wcv: WebContentsView) {
     const wcId = (details as unknown as { webContentsId?: number }).webContentsId ?? 0
     const tabId = getTabIdByWcId(wcId)
     const pageUrl = tabUrls.get(tabId) ?? ''
-    const firstParty = isFirstParty(getEtldPlusOne(details.url), pageUrl)
+    const firstParty = isFirstParty(details.url, pageUrl)
     requestFirstPartyCache.set(details.id.toString(), firstParty)
     requestTimestamps.set(details.id.toString(), Date.now())
 
