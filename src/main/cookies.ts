@@ -2,12 +2,14 @@ import { session } from 'electron'
 import { parse } from 'tldts'
 import type { CookieEvent } from '../shared/ipcEvents'
 
-export function isFirstParty(cookieDomain: string, pageUrl: string): boolean {
+// `resource` is either a full URL or a cookie domain (which may have a leading dot).
+export function isFirstParty(resource: string, pageUrl: string): boolean {
   try {
-    const pageParsed = parse(pageUrl, { allowPrivateDomains: false })
-    const clean = cookieDomain.replace(/^./, '')
-    const cookieParsed = parse(clean, { allowPrivateDomains: false })
-    return pageParsed.domain === cookieParsed.domain
+    const page = parse(pageUrl, { allowPrivateDomains: false })
+    const res = parse(resource.replace(/^\./, ''), { allowPrivateDomains: false })
+    if (page.domain && res.domain) return page.domain === res.domain
+    // IPs and localhost have no registrable domain, so they must match exactly.
+    return !!page.hostname && page.hostname === res.hostname
   } catch { return false }
 }
 
